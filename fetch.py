@@ -1,9 +1,10 @@
 """Talk to adventofcode.com as Jason, politely. Never submits anything.
 
     uv run fetch.py 2          download day 2's input to data/02.txt (once; cached)
-    uv run fetch.py 2 --gate   is day 2 fully solved? prints Jason's accepted answers, or exits 1
+    uv run fetch.py 2 --gate   is day 2 fully solved? exit 0 = gate open, exit 1 = closed
 
-The gate is the bot rule: Claude may only work a day once this account has both stars.
+The gate is the bot rule: a model may only work a day once this account has both stars.
+It never prints the answers; `check.py` compares against them.
 The session cookie lives in the macOS Keychain:
     security add-generic-password -s adventofcode -a jason -w
 """
@@ -11,6 +12,7 @@ The session cookie lives in the macOS Keychain:
 import re
 import subprocess
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -54,7 +56,13 @@ def answers(day: int) -> list[str]:
     cache = DATA / f"{day:02d}-answers.txt"
     if cache.exists():
         return cache.read_text().splitlines()
-    found = re.findall(r"Your puzzle answer was <code>(.*?)</code>", get(f"/day/{day}"))
+    try:
+        page = get(f"/day/{day}")
+    except urllib.error.HTTPError as err:
+        if err.code == 404:  # not unlocked yet
+            return []
+        raise
+    found = re.findall(r"Your puzzle answer was <code>(.*?)</code>", page)
     if len(found) == 2:
         cache.write_text("\n".join(found) + "\n")
     return found
@@ -70,7 +78,5 @@ if __name__ == "__main__":
         if len(found) < 2:
             sys.exit(f"day {day}: {len(found)} of 2 stars. Gate closed, no bot.")
         print(f"day {day}: both stars. Gate open.")
-        for part, answer in enumerate(found, start=1):
-            print(f"  part {part}: {answer}")
     else:
         fetch_input(day)
