@@ -31,3 +31,9 @@ OK any time:
 4. **Games on request:** "guess the output" one-liners, small quizzes that have nothing to do with the puzzle.
 5. **Lean port (optional):** after a day is solved in Python, he ports it to Lean.
    Help with Lean syntax and the library the same way. A small proof about the solution is the stretch goal.
+
+## The bot (Claude solving on its own)
+Experiment, a few days at most. Uses Jason's AoC account. **Gate: Claude may only work a day
+once that account has both stars for it.** Check with `uv run fetch.py N --gate`; exit 1 = hands off.
+Never submit answers. Compare against the accepted answers the gate prints.
+`uv run fetch.py N` downloads an input (cached). The cookie lives in the Keychain; never print it.
