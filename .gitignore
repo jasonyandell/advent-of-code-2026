@@ -1,3 +1,6 @@
 data/??.txt
 __pycache__/
 .venv/
+
+# Lean build output
+lean/.lake/

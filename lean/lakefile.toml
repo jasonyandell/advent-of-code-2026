@@ -1,0 +1,14 @@
+name = "aoc"
+defaultTargets = ["Aoc", "Examples", "day01"]
+
+[[lean_lib]]
+name = "Aoc"
+
+[[lean_lib]]
+name = "Examples"
+globs = ["Examples.+"]
+
+# One of these per day. Run with `lake exe day01`.
+[[lean_exe]]
+name = "day01"
+root = "Day01"
